@@ -4,7 +4,8 @@ import { getApproverCandidates } from "../../member/api";
 import { toApprovalErrorMessage } from "../errorMessages";
 import { getErrorCode } from "../../../shared/api/client";
 import { TextField } from "../../../shared/components/TextField";
-import { Button } from "../../../shared/components/Button";
+import { IconButton } from "../../../shared/components/IconButton";
+import { ChevronDown, ChevronUp, X } from "lucide-react";
 
 const MAX_APPROVERS = 5;
 
@@ -12,6 +13,9 @@ const MAX_APPROVERS = 5;
 function formatApprover(candidate: ApproverCandidateResponse): string {
   const parts = [candidate.departmentName, candidate.jobGradeName, candidate.jobTitleName].filter(Boolean);
   return parts.length > 0 ? `${candidate.name} (${parts.join(" · ")})` : candidate.name;
+}
+function formatAffiliation(candidate: ApproverCandidateResponse): string {
+  return [candidate.departmentName, candidate.jobGradeName, candidate.jobTitleName].filter(Boolean).join(" · ");
 }
 
 interface Props {
@@ -87,11 +91,23 @@ export function ApproverPicker({selected, onChange}: Props) {
       ) : (
         <ol className="mt-2 space-y-1">
           {selected.map((s, index) => (
-            <li key={s.id} className="flex items-center gap-2 text-sm">
-              <span className="flex-1">{index + 1}. {formatApprover(s)}</span>
-              <Button onClick={() => move(index, -1)} disabled={index === 0}>위</Button>
-              <Button onClick={() => move(index, 1)} disabled={index === selected.length - 1}>아래</Button>
-              <Button onClick={() => remove(s.id)}>삭제</Button>
+            <li key={s.id} className="flex items-center gap-3 rounded-md border border-line px-3 py-2">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-hover text-xs font-medium text-fg-muted">{index + 1}</span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{s.name}</p>
+                <p className="truncate text-xs text-fg-muted">{formatAffiliation(s)}</p>
+              </div>
+              <div className="flex shrink-0">
+                <IconButton label={`${s.name} 위로 이동`} disabled={index === 0} onClick={() => move(index, -1)}>
+                  <ChevronUp className="size-4" aria-hidden />
+                </IconButton>
+                <IconButton label={`${s.name} 아래로 이동`} disabled={index === selected.length - 1} onClick={() => move(index, 1)}>
+                  <ChevronDown className="size-4" aria-hidden />
+                </IconButton>
+                <IconButton label={`${s.name} 삭제`} onClick={() => remove(s.id)}>
+                  <X className="size-4" aria-hidden />
+                </IconButton>
+              </div>
             </li>
           ))}
         </ol>
