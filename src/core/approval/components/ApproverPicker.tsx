@@ -9,11 +9,7 @@ import { ChevronDown, ChevronUp, X } from "lucide-react";
 
 const MAX_APPROVERS = 5;
 
-// "이름 (부서 · 직급 · 직책)" — 없는 값은 뺌
-function formatApprover(candidate: ApproverCandidateResponse): string {
-  const parts = [candidate.departmentName, candidate.jobGradeName, candidate.jobTitleName].filter(Boolean);
-  return parts.length > 0 ? `${candidate.name} (${parts.join(" · ")})` : candidate.name;
-}
+// 부서 · 직급 · 직책
 function formatAffiliation(candidate: ApproverCandidateResponse): string {
   return [candidate.departmentName, candidate.jobGradeName, candidate.jobTitleName].filter(Boolean).join(" · ");
 }
@@ -87,7 +83,7 @@ export function ApproverPicker({selected, onChange}: Props) {
 
       {/* 고른 목록: 비었으면 안내, 있으면 번호 붙여서 */}
       {selected.length === 0 ? (
-        <p className="mt-2 text-sm text-fg-muted">아직 선택한 결재자가 없습니다. 아래에서 검색해 추가하세요.</p>
+        <p className="mt-2 rounded-md border border-dashed border-line px-3 py-4 text-center text-sm text-fg-muted">아직 선택한 결재자가 없습니다. 아래에서 검색해 추가하세요.</p>
       ) : (
         <ol className="mt-2 space-y-1">
           {selected.map((s, index) => (
@@ -118,26 +114,29 @@ export function ApproverPicker({selected, onChange}: Props) {
       ) : (
         <>
           {/* 검색칸 */}
-          <TextField 
-            id="approver-keyword"
-            label="결재자 검색"
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-          />
+          <div className="mt-4">
+            <TextField 
+              id="approver-keyword"
+              label="결재자 검색"
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+            />
+          </div>
 
-          <div className="mt-3">
+          <div className="mt-3 max-h-60 overflow-y-auto rounded-md border border-line">
             {errorMessage ? (
-              <p role="alert" className="text-sm text-danger">{errorMessage}</p>
+              <p role="alert" className="px-3 py-2 text-sm text-danger">{errorMessage}</p>
             ) : loading ? (
-              <p className="text-sm text-fg-muted">로딩 중...</p>
+              <p className="px-3 py-2 text-sm text-fg-muted">로딩 중...</p>
             ) : visibleCandidates.length === 0 ? (
-              <p className="text-sm text-fg-muted">결과가 없습니다.</p>
+              <p className="px-3 py-2 text-sm text-fg-muted">결과가 없습니다.</p>
             ) : (
-              <ul className="mt-2 space-y-1">
+              <ul className="divide-y divide-line">
                 {visibleCandidates.map((c) => (
                   <li key={c.id}>
-                    <button type="button" onClick={() => add(c)} className="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-hover">
-                      {formatApprover(c)}
+                    <button type="button" onClick={() => add(c)} className="block w-full px-3 py-2 text-left hover:bg-hover">
+                      <span className="block text-sm font-medium">{c.name}</span>
+                      {formatAffiliation(c) && <span className="block text-xs text-fg-muted">{formatAffiliation(c)}</span>}
                     </button>
                   </li>
                 ))}
