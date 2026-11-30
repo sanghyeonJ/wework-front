@@ -8,6 +8,7 @@ import { Button } from "../../../shared/components/Button";
 import { Pagination } from "../../../shared/components/Pagination";
 import { APPROVAL_STATUS_LABELS } from "../labels";
 import { formatDateTime } from "../../../shared/utils/format";
+import { ApprovalDetailDialog } from "./ApprovalDetailDialog";
 
 const PAGE_SIZE = 10;
 
@@ -26,6 +27,8 @@ export function ApprovalList({box}: Props) {
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+
+  const [selectedId, setSelectedId] = useState<number | null>(null);
 
   useEffect(() => {
     let ignore = false;
@@ -86,7 +89,9 @@ export function ApprovalList({box}: Props) {
             <tbody>
               {result.content.map((item) => (
                 <tr key={item.id} className="border-b border-line">
-                  <td className="py-2.5 px-4">{item.title}</td>
+                  <td className="py-2.5 px-4">
+                    <button type="button" onClick={() => setSelectedId(item.id)} className="text-left hover:underline">{item.title}</button>
+                  </td>
                   <td className="py-2.5 px-4">{item.requesterName}</td>
                   <td className="whitespace-nowrap py-2.5 px-4">{formatDateTime(item.requestedAt)}</td>
                   <td className="py-2.5 px-4 text-center">{APPROVAL_STATUS_LABELS[item.status]}</td>
@@ -105,6 +110,8 @@ export function ApprovalList({box}: Props) {
           </div>
         </div>
       )}
+
+      {selectedId !== null && <ApprovalDetailDialog approvalId={selectedId} onClose={() => setSelectedId(null)} />}
     </section>
   );
 }
