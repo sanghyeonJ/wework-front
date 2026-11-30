@@ -1,6 +1,7 @@
 
 export type ApprovalStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELED";
 export type ApprovalStepStatus = "WAITING" | "PENDING" | "APPROVED" | "REJECTED" | "CANCELED" | "SKIPPED";
+export type ApprovalBox = "pending" | "processed";
 
 export interface ApprovalSummary {
   id: number;

@@ -15,6 +15,7 @@ import { HolidaysPage } from "../core/holiday/pages/HolidaysPage";
 import { PublicHolidaysPage } from "../core/holiday/pages/PublicHolidaysPage";
 import { MyLeavePage } from "../core/leave/pages/MyLeavePage";
 import { LeaveApplyPage } from "../core/leave/pages/LeaveApplyPage";
+import { ApprovalsPage } from "../core/approval/pages/ApprovalsPage";
 
 export const router = createBrowserRouter([
 
@@ -48,7 +49,8 @@ export const router = createBrowserRouter([
             element: <RequireRole roles={["COMPANY_ADMIN", "EMPLOYEE"]} />,
             children: [
               { path: "/leave/me", element: <MyLeavePage /> },
-              { path: "/leave/apply", element: <LeaveApplyPage /> }
+              { path: "/leave/apply", element: <LeaveApplyPage /> },
+              { path: "/approvals", element: <ApprovalsPage /> },
             ]
           },
           // 최고관리자 (백엔드 /api/admin/**)
