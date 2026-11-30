@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { PageHeader } from "../../../shared/components/PageHeader";
 import { LEAVE_TYPE_LABELS } from "../labels";
-import type { LeaveApplyRequest, LeaveType } from "../types";
+import type { LeaveApplyRequest, LeaveBalance, LeaveType } from "../types";
 import { todayString } from "../../../shared/utils/format";
 import { SelectField } from "../../../shared/components/SelectField";
 import { TextField } from "../../../shared/components/TextField";
-import { createLeaveRequest, getLeaveDays } from "../api";
+import { createLeaveRequest, getLeaveDays, getMyBalance } from "../api";
 import { toLeaveErrorMessage } from "../errorMessages";
 import { getErrorCode } from "../../../shared/api/client";
 import type { ApproverCandidateResponse } from "../../member/types";
@@ -34,11 +34,18 @@ export function LeaveApplyPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
+  const [balance, setBalance] = useState<LeaveBalance | null>(null);
+  const [balanceLoading, setBalanceLoading] = useState(true);
+  const [balanceError, setBalanceError] = useState<string | null>(null);
+
   const canSubmit = days !== null &&
     days > 0 &&
     !daysLoading &&
     approvers.length >= 1 &&
     !submitting;
+
+  const balanceYear = startDate ? Number(startDate.slice(0, 4)) : null;
+  const available = balance ? balance.remainingDays - balance.pendingDays : null;
 
 
   useEffect(() => {
@@ -73,6 +80,36 @@ export function LeaveApplyPage() {
     }
   }, [leaveType, startDate, effectiveEndDate]);
 
+  useEffect(() => {
+    if (balanceYear === null) {
+      setBalance(null);
+      setBalanceError(null);
+      setBalanceLoading(false);
+      return;
+    }
+    let ignore = false;
+    setBalanceLoading(true);
+    setBalanceError(null);
+    getMyBalance(balanceYear)
+      .then((data) => {
+        if (ignore) return;
+        setBalance(data);
+      })
+      .catch((error) => {
+        if (ignore) return;
+        setBalanceError(toLeaveErrorMessage(getErrorCode(error)));
+      })
+      .finally(() => {
+        if (!ignore) {
+          setBalanceLoading(false);
+        }
+      });
+
+    return () => {
+      ignore = true;
+    }
+  }, [balanceYear]);
+
   async function handleSubmit() {
     if (!canSubmit) return;
 
@@ -105,6 +142,26 @@ export function LeaveApplyPage() {
       />
 
       <div className="mt-5 max-w-xl space-y-4">
+        <section
+          aria-live="polite"
+          className={`rounded-md border border-line p-5 ${balanceLoading ? "opacity-60" : ""}`}
+        >
+          {balanceError ? (
+            <p role="alert" className="mt-1 text-sm text-danger">{balanceError}</p>
+          ) : available === null ? (
+            <p className="mt-1 text-sm text-fg-muted">
+              {balanceLoading ? "불러오는 중..." : "시작일을 선택하면 표시됩니다."}
+            </p>
+          ) : (
+            <>
+              <p className="mt-1 text-lg font-semibold">사용 가능 연차 {available}일</p>
+              {balance && balance.pendingDays > 0 && (
+                <p className="text-sm text-fg-muted">잔여 {balance.remainingDays}일 - 승인 대기 {balance.pendingDays}일</p>
+              )}
+            </>
+          )}
+        </section>
+
         <section className="space-y-4 rounded-md border border-line p-5">
           <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
             <SelectField
@@ -127,7 +184,7 @@ export function LeaveApplyPage() {
             {daysError ? (
               <p role="alert" className="text-sm text-danger">{daysError}</p>
             ) : days === null ? (
-              <p cltext-sm text-fg-muted>날짜를 선택하면 사용 일수가 표시됩니다.</p>
+              <p className="text-sm text-fg-muted">날짜를 선택하면 사용 일수가 표시됩니다.</p>
             ) : days === 0 ? (
               <p className="text-sm text-danger">{toLeaveErrorMessage("NO_WORKING_DAY")}</p>
             ) : (
