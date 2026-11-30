@@ -7,6 +7,7 @@ import { getErrorCode } from "../../../shared/api/client";
 import { Button } from "../../../shared/components/Button";
 import { Pagination } from "../../../shared/components/Pagination";
 import { APPROVAL_STATUS_LABELS } from "../labels";
+import { formatDateTime } from "../../../shared/utils/format";
 
 const PAGE_SIZE = 10;
 
@@ -71,12 +72,14 @@ export function ApprovalList({box}: Props) {
             <colgroup>
               <col />
               <col style={{width: "16%"}} />
+              <col style={{width: "22%"}} />
               <col style={{width: "12%"}} />
             </colgroup>
             <thead className="border-b border-line text-sm text-fg-muted">
               <tr>
                 <th className="py-2 px-4 font-medium">제목</th>
                 <th className="py-2 px-4 font-medium">신청자</th>
+                <th className="py-2 px-4 font-medium">신청일</th>
                 <th className="py-2 px-4 text-center font-medium">상태</th>
               </tr>
             </thead>
@@ -85,6 +88,7 @@ export function ApprovalList({box}: Props) {
                 <tr key={item.id} className="border-b border-line">
                   <td className="py-2.5 px-4">{item.title}</td>
                   <td className="py-2.5 px-4">{item.requesterName}</td>
+                  <td className="whitespace-nowrap py-2.5 px-4">{formatDateTime(item.requestedAt)}</td>
                   <td className="py-2.5 px-4 text-center">{APPROVAL_STATUS_LABELS[item.status]}</td>
                 </tr>
               ))}
