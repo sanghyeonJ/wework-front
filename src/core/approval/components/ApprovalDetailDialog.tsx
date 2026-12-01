@@ -1,22 +1,32 @@
 import { useEffect, useState } from "react";
 import type { ApprovalDetail } from "../types";
-import { getApprovalDetail } from "../api";
+import { getApprovalDetail, approveApproval, rejectApproval } from "../api";
 import { toApprovalErrorMessage } from "../errorMessages";
 import { getErrorCode } from "../../../shared/api/client";
 import { Dialog } from "../../../shared/components/Dialog";
 import { Button } from "../../../shared/components/Button";
 import { APPROVAL_STATUS_LABELS, APPROVAL_STEP_STATUS_LABELS } from "../labels";
 import { formatDateTime } from "../../../shared/utils/format";
+import { TextAreaField } from "../../../shared/components/TextAreaField";
 
 interface ApprovalDetailDialogProps {
   approvalId: number;
   onClose: () => void;
+  canProcess: boolean;
+  onProcessed: () => void;
 }
 
-export function ApprovalDetailDialog({approvalId, onClose}: ApprovalDetailDialogProps) {
+export function ApprovalDetailDialog({approvalId, onClose, canProcess, onProcessed}: ApprovalDetailDialogProps) {
 
   const [detail, setDetail] = useState<ApprovalDetail | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const [comment, setComment] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [processError, setProcessError] = useState<string | null>(null);
+
+  const canAct = canProcess && detail !== null && detail.status === "PENDING";
+  const canReject = comment.trim() !== "";
 
   useEffect(() => {
     let ignore = false;
@@ -35,6 +45,19 @@ export function ApprovalDetailDialog({approvalId, onClose}: ApprovalDetailDialog
     }
   }, [approvalId]);
 
+  async function runProcess(action: typeof approveApproval) {
+    setBusy(true);
+    setProcessError(null);
+    try {
+      await action(approvalId, comment);
+      onProcessed();
+    } catch (error) {
+      setProcessError(toApprovalErrorMessage(getErrorCode(error)));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <Dialog
       open
@@ -42,7 +65,19 @@ export function ApprovalDetailDialog({approvalId, onClose}: ApprovalDetailDialog
       size="lg"
       onClose={onClose}
       footer={
-        <Button onClick={onClose}>닫기</Button>
+        <>
+          {canAct && (
+            <div className="mr-auto">
+              <Button variant="danger" onClick={() => runProcess(rejectApproval)} disabled={busy || !canReject}>반려</Button>
+            </div>
+          )}
+          <Button onClick={onClose} disabled={busy}>닫기</Button>
+          {canAct && (
+            <Button variant="primary" onClick={() => runProcess(approveApproval)} disabled={busy}>
+              {busy ? "처리중..." : "승인"}
+            </Button>
+          )}
+        </>
       }
     >
       {errorMessage ? (
@@ -81,8 +116,8 @@ export function ApprovalDetailDialog({approvalId, onClose}: ApprovalDetailDialog
               {detail.steps.map((step) => (
                 <li key={step.step} className="flex gap-3 rounded-md border border-line px-3 py-2">
                   <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-hover text-xs font-medium text-fg-muted">{step.step}</span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline justify-between gap-2">
+                  <div className="min-w-0 flex-1 flex items-center">
+                    <div className="flex items-baseline justify-between gap-2 w-full">
                       <span className="text-sm font-medium">{step.approverName}</span>
                       <span className={`text-sm ${step.status === "PENDING" ? "text-accent font-medium" : "text-fg-muted"}`}>
                         {APPROVAL_STEP_STATUS_LABELS[step.status]}
@@ -101,6 +136,21 @@ export function ApprovalDetailDialog({approvalId, onClose}: ApprovalDetailDialog
               ))}
             </ol>
           </section>
+
+          {canAct && (
+            <div className="mt-5">
+              <TextAreaField 
+                id="approval-comment"
+                label="코멘트 (승인은 선택, 반려는 필수)"
+                hint="500자까지 입력할 수 있습니다."
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                maxLength={500}
+                disabled={busy}
+              />
+            </div>
+          )}
+          {processError && <p role="alert" className="mt-3 text-sm text-danger">{processError}</p>}
         </>
       )}
     </Dialog>

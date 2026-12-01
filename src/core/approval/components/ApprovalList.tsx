@@ -111,7 +111,17 @@ export function ApprovalList({box}: Props) {
         </div>
       )}
 
-      {selectedId !== null && <ApprovalDetailDialog approvalId={selectedId} onClose={() => setSelectedId(null)} />}
+      {selectedId !== null && 
+        <ApprovalDetailDialog 
+          approvalId={selectedId} 
+          onClose={() => setSelectedId(null)} 
+          canProcess={box === "pending"}
+          onProcessed={() => {
+            setSelectedId(null);
+            setReloadKey((key) => key + 1);
+          }}
+        />
+      }
     </section>
   );
 }
