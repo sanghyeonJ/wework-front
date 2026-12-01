@@ -5,7 +5,7 @@ import { toApprovalErrorMessage } from "../errorMessages";
 import { getErrorCode } from "../../../shared/api/client";
 import { Dialog } from "../../../shared/components/Dialog";
 import { Button } from "../../../shared/components/Button";
-import { APPROVAL_STATUS_LABELS } from "../labels";
+import { APPROVAL_STATUS_LABELS, APPROVAL_STEP_STATUS_LABELS } from "../labels";
 import { formatDateTime } from "../../../shared/utils/format";
 
 interface ApprovalDetailDialogProps {
@@ -60,6 +60,33 @@ export function ApprovalDetailDialog({approvalId, onClose}: ApprovalDetailDialog
             <dt className="text-fg-muted">상태</dt>
             <dd>{APPROVAL_STATUS_LABELS[detail.status]}</dd>
           </dl>
+
+          <section className="mt-5">
+            <h3 className="text-sm font-medium">결재 단계</h3>
+            <ol className="mt-2 space-y-2">
+              {detail.steps.map((step) => (
+                <li key={step.step} className="flex gap-3 rounded-md border border-line px-3 py-2">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-hover text-xs font-medium text-fg-muted">{step.step}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-sm font-medium">{step.approverName}</span>
+                      <span className={`text-sm ${step.status === "PENDING" ? "text-accent font-medium" : "text-fg-muted"}`}>
+                        {APPROVAL_STEP_STATUS_LABELS[step.status]}
+                      </span>
+                    </div>
+                    {step.processedAt !== null && (
+                      <p className="text-xs text-fg-muted">
+                        {formatDateTime(step.processedAt)}
+                        {step.processedByName !== null && step.processedByName !== step.approverName &&
+                          ` (${step.processedByName} 대리 처리)`}
+                      </p>
+                    )}
+                    {step.comment !== null && <p className="mt-1 whitespace-pre-wrap break-words text-sm">{step.comment}</p>}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
         </>
       )}
     </Dialog>
