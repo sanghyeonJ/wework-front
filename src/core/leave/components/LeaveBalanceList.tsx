@@ -1,0 +1,117 @@
+import { useEffect, useState } from "react";
+import type { PageResponse } from "../../../shared/types/api";
+import type { LeaveBalanceMember } from "../types";
+import { getManageBalances } from "../api";
+import { toLeaveErrorMessage } from "../errorMessages";
+import { getErrorCode } from "../../../shared/api/client";
+import { Pagination } from "../../../shared/components/Pagination";
+import { Button } from "../../../shared/components/Button";
+
+const PAGE_SIZE = 20;
+
+interface Props {
+  year: number;
+}
+
+export function LeaveBalanceList({ year }: Props) {
+  const [result, setResult] = useState<PageResponse<LeaveBalanceMember> | null>(null);
+  const [page, setPage] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    let ignore = false;
+    setLoading(true);
+    setErrorMessage(null);
+
+    getManageBalances(year, page, PAGE_SIZE)
+      .then((data) => {
+        if (ignore) return;
+        if (data.content.length === 0 && page > 0) {
+          setPage(Math.max(page - 1, 0));
+          return;
+        }
+        setResult(data);
+      })
+      .catch((error) => {
+        if (ignore) return;
+        setResult(null);
+        setErrorMessage(toLeaveErrorMessage(getErrorCode(error)));
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false);
+      });
+
+    return () => {
+      ignore = true;
+    }
+  }, [year, page, reloadKey]);
+
+
+  return (
+    <section>
+      {errorMessage ? (
+        <div className="flex flex-col items-start gap-3">
+          <p role="alert" className="text-danger">{errorMessage}</p>
+          <Button onClick={() => setReloadKey((key) => key + 1)}>다시 불러오기</Button>
+        </div>
+      ) : result === null ? (
+        <p className="text-fg-muted">불러오는 중...</p>
+      ) : result.content.length === 0 ? (
+        <p className="text-fg-muted">재직 중인 사원이 없습니다.</p>
+      ) : (
+        <div className={loading ? "opacity-60" : undefined}>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-xl table-fixed text-left">
+              <colgroup>
+                <col />
+                <col style={{ width: "24%" }}  />
+                <col style={{ width: "13%" }} />
+                <col style={{ width: "13%" }} />
+                <col style={{ width: "13%" }} />
+                <col style={{ width: "13%" }} />
+              </colgroup>
+              <thead className="border-b border-line text-sm text-fg-muted">
+                <tr>
+                  <th className="py-2 px-4 font-medium">이름</th>
+                  <th className="py-2 px-4 font-medium">부서</th>
+                  <th className="py-2 px-4 font-medium">지급</th>
+                  <th className="py-2 px-4 font-medium">사용</th>
+                  <th className="py-2 px-4 font-medium">대기</th>
+                  <th className="py-2 px-4 font-medium">잔여</th>
+                </tr>
+              </thead>
+              <tbody>
+                {result.content.map((member) => {
+                  const balance = member.balance;
+                  return (
+                    <tr key={member.memberId} className="border-b border-line">
+                      <td className="py-2.5 px-4">{member.memberName}</td>
+                      <td className="py-2.5 px-4">{member.departmentName ? member.departmentName : "-"}</td>
+                      <td className="py-2.5 px-4">
+                        {balance === null ? <span className="text-fg-muted">미지급</span> : `${balance.grantedDays}일`}
+                      </td>
+                      <td className="py-2.5 px-4">{balance === null ? "-" : `${balance.usedDays}일`}</td>
+                      <td className="py-2.5 px-4">{balance === null ? "-" : `${balance.pendingDays}일`}</td>
+                      <td className="py-2.5 px-4">{balance === null ? "-" : `${balance.remainingDays}일`}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="mt-3">
+            <Pagination 
+              page={page}
+              totalPages={result.page.totalPages}
+              totalElements={result.page.totalElements}
+              onChange={setPage}
+            />
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
