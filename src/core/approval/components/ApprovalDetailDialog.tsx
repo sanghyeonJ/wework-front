@@ -59,6 +59,20 @@ export function ApprovalDetailDialog({approvalId, onClose}: ApprovalDetailDialog
             <dd>{formatDateTime(detail.requestedAt)}</dd>
             <dt className="text-fg-muted">상태</dt>
             <dd>{APPROVAL_STATUS_LABELS[detail.status]}</dd>
+            {detail.canceledAt !== null && (
+              <>
+                <dt className="text-fg-muted">취소자</dt>
+                <dd>{detail.canceledByName}</dd>
+                <dt className="text-fg-muted">취소일</dt>
+                <dd>{formatDateTime(detail.canceledAt)}</dd>
+                {detail.cancelReason !== null && (
+                  <>
+                    <dt className="text-fg-muted">사유</dt>
+                    <dd className="whitespace-pre-wrap break-words">{detail.cancelReason}</dd>
+                  </>
+                )}
+              </>
+            )}
           </dl>
 
           <section className="mt-5">
