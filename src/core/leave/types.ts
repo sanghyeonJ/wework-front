@@ -19,6 +19,13 @@ export interface LeaveBalance {
   pendingDays: number;
 }
 
+export interface LeaveBalanceMember {
+  memberId: number;
+  memberName: string;
+  departmentName: string | null;
+  balance: LeaveBalance | null;
+}
+
 export interface LeaveApplyRequest {
   leaveType: LeaveType;
   startDate: string;
