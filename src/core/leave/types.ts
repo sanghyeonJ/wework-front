@@ -41,3 +41,15 @@ export interface LeaveApplyResponse {
 export interface LeaveDays {
   days: number;
 }
+
+// 설정 표의 행 하나
+export interface LeaveGrantRule {
+  serviceYear: number;
+  grantedDays: number;
+}
+
+// 일괄 지급 결과
+export interface LeaveGrantResult {
+  year: number;
+  grantedCount: number;
+}
