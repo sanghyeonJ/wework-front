@@ -26,6 +26,13 @@ export const NAV_SECTIONS: NavSection[] = [
     ]
   },
   {
+    title: "휴가 관리",
+    roles: ["COMPANY_ADMIN"],
+    items: [
+      { label: "연차 관리", path: "/leave/manage/balances" },
+    ]
+  },
+  {
     title: "결재",
     roles: ["COMPANY_ADMIN", "EMPLOYEE"],
     items: [
