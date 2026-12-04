@@ -11,6 +11,18 @@ const MESSAGES: Record<string, string> = {
   MEMBER_NOT_FOUND: "선택한 결재자를 찾을 수 없습니다. 다시 선택해 주세요.",
 }
 
+const MANAGE_MESSAGES: Record<string, string> = {
+  INVALID_LEAVE_DAYS: "연차는 0일에서 100일 사이, 0.5일 단위로 입력해 주세요.",
+  INVALID_LEAVE_YEAR: "입력할 수 없는 연도입니다.",
+  GRANTED_DAYS_BELOW_USED: "이미 사용한 연차보다 적게 지급할 수 없습니다.",
+  MEMBER_RESIGNED: "퇴사한 사원의 연차는 수정할 수 없습니다.",
+  MEMBER_NOT_FOUND: "사원을 찾을 수 없습니다. 목록을 새로 불러온 뒤 다시 시도해 주세요.",
+}
+
 export function toLeaveErrorMessage(code: string): string {
   return MESSAGES[code] ?? "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+}
+
+export function toLeaveManageErrorMessage(code: string): string {
+  return MANAGE_MESSAGES[code] ?? toLeaveErrorMessage(code);
 }
