@@ -6,6 +6,7 @@ import { toLeaveErrorMessage } from "../errorMessages";
 import { getErrorCode } from "../../../shared/api/client";
 import { Pagination } from "../../../shared/components/Pagination";
 import { Button } from "../../../shared/components/Button";
+import { LeaveBalanceEditDialog } from "./LeaveBalanceEditDialog";
 
 const PAGE_SIZE = 20;
 
@@ -19,6 +20,8 @@ export function LeaveBalanceList({ year }: Props) {
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+
+  const [editing, setEditing] = useState<LeaveBalanceMember | null>(null);
 
   useEffect(() => {
     let ignore = false;
@@ -66,20 +69,22 @@ export function LeaveBalanceList({ year }: Props) {
             <table className="w-full min-w-xl table-fixed text-left">
               <colgroup>
                 <col />
-                <col style={{ width: "24%" }}  />
-                <col style={{ width: "13%" }} />
-                <col style={{ width: "13%" }} />
-                <col style={{ width: "13%" }} />
-                <col style={{ width: "13%" }} />
+                <col style={{ width: "22%" }} />
+                <col style={{ width: "11%" }} />
+                <col style={{ width: "11%" }} />
+                <col style={{ width: "11%" }} />
+                <col style={{ width: "11%" }} />
+                <col style={{ width: "12%" }} />
               </colgroup>
               <thead className="border-b border-line text-sm text-fg-muted">
                 <tr>
                   <th className="py-2 px-4 font-medium">이름</th>
                   <th className="py-2 px-4 font-medium">부서</th>
-                  <th className="py-2 px-4 font-medium">지급</th>
-                  <th className="py-2 px-4 font-medium">사용</th>
-                  <th className="py-2 px-4 font-medium">대기</th>
-                  <th className="py-2 px-4 font-medium">잔여</th>
+                  <th className="py-2 px-4 font-medium text-center">사용</th>
+                  <th className="py-2 px-4 font-medium text-center">지급</th>
+                  <th className="py-2 px-4 font-medium text-center">대기</th>
+                  <th className="py-2 px-4 font-medium text-center">잔여</th>
+                  <th className="py-2 px-4 font-medium text-center">작업</th>
                 </tr>
               </thead>
               <tbody>
@@ -89,12 +94,15 @@ export function LeaveBalanceList({ year }: Props) {
                     <tr key={member.memberId} className="border-b border-line">
                       <td className="py-2.5 px-4">{member.memberName}</td>
                       <td className="py-2.5 px-4">{member.departmentName ? member.departmentName : "-"}</td>
-                      <td className="py-2.5 px-4">
+                      <td className="py-2.5 px-4 text-center">
                         {balance === null ? <span className="text-fg-muted">미지급</span> : `${balance.grantedDays}일`}
                       </td>
-                      <td className="py-2.5 px-4">{balance === null ? "-" : `${balance.usedDays}일`}</td>
-                      <td className="py-2.5 px-4">{balance === null ? "-" : `${balance.pendingDays}일`}</td>
-                      <td className="py-2.5 px-4">{balance === null ? "-" : `${balance.remainingDays}일`}</td>
+                      <td className="py-2.5 px-4 text-center">{balance === null ? "-" : `${balance.usedDays}일`}</td>
+                      <td className="py-2.5 px-4 text-center">{balance === null ? "-" : `${balance.pendingDays}일`}</td>
+                      <td className="py-2.5 px-4 text-center">{balance === null ? "-" : `${balance.remainingDays}일`}</td>
+                      <td className="py-2.5 px-4 text-center">
+                        <Button onClick={() => setEditing(member)}>수정</Button>
+                      </td>
                     </tr>
                   );
                 })}
@@ -111,6 +119,18 @@ export function LeaveBalanceList({ year }: Props) {
             />
           </div>
         </div>
+      )}
+
+      {editing !== null && (
+        <LeaveBalanceEditDialog 
+          year={year}
+          member={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            setReloadKey((key) => key + 1);
+          }}
+        />
       )}
     </section>
   );
