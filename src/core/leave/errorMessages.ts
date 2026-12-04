@@ -17,6 +17,9 @@ const MANAGE_MESSAGES: Record<string, string> = {
   GRANTED_DAYS_BELOW_USED: "이미 사용한 연차보다 적게 지급할 수 없습니다.",
   MEMBER_RESIGNED: "퇴사한 사원의 연차는 수정할 수 없습니다.",
   MEMBER_NOT_FOUND: "사원을 찾을 수 없습니다. 목록을 새로 불러온 뒤 다시 시도해 주세요.",
+  LEAVE_GRANT_RULES_NOT_SET: "연차 설정을 먼저 저장해 주세요.",
+  INVALID_SERVICE_YEAR: "근속연수는 1년에서 50년 사이로 입력해 주세요.",
+  DUPLICATE_SERVICE_YEAR: "같은 근속연수가 두 번 입력되었습니다.",
 }
 
 export function toLeaveErrorMessage(code: string): string {
