@@ -17,6 +17,7 @@ import { MyLeavePage } from "../core/leave/pages/MyLeavePage";
 import { LeaveApplyPage } from "../core/leave/pages/LeaveApplyPage";
 import { ApprovalsPage } from "../core/approval/pages/ApprovalsPage";
 import { LeaveBalanceManagePage } from "../core/leave/pages/LeaveBalanceManagePage";
+import { LeaveGrantSettingsPage } from "../core/leave/pages/LeaveGrantSettingsPage";
 
 export const router = createBrowserRouter([
 
@@ -44,6 +45,7 @@ export const router = createBrowserRouter([
               { path: "/company/members", element: <MembersPage /> },
               { path: "/company/holidays", element: <HolidaysPage /> },
               { path: "/leave/manage/balances", element: <LeaveBalanceManagePage /> },
+              { path: "/leave/manage/grant-rules", element: <LeaveGrantSettingsPage /> },
             ]
           },
           // 사용자 + 기업관리자
