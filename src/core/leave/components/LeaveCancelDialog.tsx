@@ -18,7 +18,7 @@ export function LeaveCancelDialog({ approvalRequestId, onClose, onCanceled }: Le
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  async function handleCandel() {
+  async function handleCancel() {
     setBusy(true);
     setErrorMessage(null);
 
@@ -41,7 +41,7 @@ export function LeaveCancelDialog({ approvalRequestId, onClose, onCanceled }: Le
       footer={
         <>
           <Button data-autofocus onClick={onClose} disabled={busy}>닫기</Button>
-          <Button variant="danger" onClick={handleCandel} disabled={busy}>
+          <Button variant="danger" onClick={handleCancel} disabled={busy}>
             {busy ? "처리중..." : "신청 취소"}
           </Button>
         </>
