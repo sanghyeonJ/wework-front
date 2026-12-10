@@ -140,7 +140,7 @@ export function AttendanceRecordsPage() {
   // 지금 고른 날짜의 정보만 사용 (다른 날짜의 응답이 남아 있어도 보이지 않게)
   const currentDayInfo = dayInfo?.date === date ? dayInfo : null;
 
-  const isRestDay = currentDayInfo != null && (currentDayInfo?.weekend || currentDayInfo?.holidays.length > 0);
+  const isRestDay = currentDayInfo !== null && (currentDayInfo.weekend || currentDayInfo.holidays.length > 0);
   const errorMessage = departmentError ?? recordsError;
 
   return (
@@ -188,13 +188,13 @@ export function AttendanceRecordsPage() {
         </label>
       </div>
 
-      {currentDayInfo && (currentDayInfo.weekend || currentDayInfo.holidays.length > 0) && (
+      {isRestDay && (
         <div className="mt-3 flex flex-wrap gap-2">
           {currentDayInfo.weekend && (
             <span className="rounded border border-line px-2 py-0.5 text-xs text-fg-muted">주말</span>
           )}
           {currentDayInfo.holidays.map((holiday) => (
-            <span key={`${holiday.type}-${holiday.name}`} className={holiday.type == "PUBLIC" ? "rounded bg-accent px-2 py-0.5 text-xs text-on-accent" : "rounded bg-hover px-2 py-0.5 text-xs"}>
+            <span key={`${holiday.type}-${holiday.name}`} className={holiday.type === "PUBLIC" ? "rounded bg-accent px-2 py-0.5 text-xs text-on-accent" : "rounded bg-hover px-2 py-0.5 text-xs"}>
               {holiday.type === "COMPANY" && "회사 · "}
               {holiday.name}
             </span>
@@ -251,7 +251,7 @@ export function AttendanceRecordsPage() {
                               <span className="text-fg-muted">정상</span>
                             )}
 
-                            {isRestDay && attendance != null && (
+                            {isRestDay && attendance !== null && (
                               <span className="rounded border border-line px-2 py-0.5 text-xs text-fg-muted">휴일 근무</span>
                             )}
 
