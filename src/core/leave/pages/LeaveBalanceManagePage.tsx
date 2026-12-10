@@ -1,24 +1,14 @@
 import { useSearchParams } from "react-router";
-import { todayString } from "../../../shared/utils/format";
 import { PageHeader } from "../../../shared/components/PageHeader";
 import { SelectField } from "../../../shared/components/SelectField";
 import { LeaveBalanceList } from "../components/LeaveBalanceList";
-
-// 백엔드의 2015와 같은 값
-const MIN_LEAVE_YEAR = 2015;
-
-// 주소의 문자열을 정수로 (숫자가 아니면 null)
-function parseInteger(value: string | null): number | null {
-  if (value === null || !/^\d+$/.test(value)) return null;
-  return Number(value);
-}
+import { getLeaveYears } from "../years";
+import { parseInteger } from "../../../shared/utils/parse";
 
 export function LeaveBalanceManagePage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const thisYear = Number(todayString().slice(0, 4));
-  const maxYear = thisYear + 1;
-  const years = Array.from({ length: maxYear - MIN_LEAVE_YEAR + 1 }, (_, i) => maxYear - i);
+  const {thisYear, years} = getLeaveYears();
 
   const yearParam = parseInteger(searchParams.get("year"));
   const year = yearParam !== null && years.includes(yearParam) ? yearParam : thisYear;
