@@ -114,20 +114,21 @@ export function ApprovalDetailDialog({approvalId, onClose, canProcess, onProcess
             <h3 className="text-sm font-medium">결재 단계</h3>
             <ol className="mt-2 space-y-2">
               {detail.steps.map((step) => (
-                <li key={step.step} className="flex gap-3 rounded-md border border-line px-3 py-2">
+                <li key={step.step} className="flex items-start gap-3 rounded-md border border-line px-3 py-2">
                   <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-hover text-xs font-medium text-fg-muted">{step.step}</span>
-                  <div className="min-w-0 flex-1 flex items-center">
-                    <div className="flex items-baseline justify-between gap-2 w-full">
-                      <span className="text-sm font-medium">{step.approverName}</span>
-                      <span className={`text-sm ${step.status === "PENDING" ? "text-accent font-medium" : "text-fg-muted"}`}>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="min-w-0 truncate text-sm font-medium">{step.approverName}</span>
+                      <span className={`shrink-0 whitespace-nowrap text-sm ${step.status === "PENDING" ? "text-accent font-medium" : "text-fg-muted"}`}>
                         {APPROVAL_STEP_STATUS_LABELS[step.status]}
                       </span>
                     </div>
                     {step.processedAt !== null && (
-                      <p className="text-xs text-fg-muted">
-                        {formatDateTime(step.processedAt)}
-                        {step.processedByName !== null && step.processedByName !== step.approverName &&
-                          ` (${step.processedByName} 대리 처리)`}
+                      <p className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-fg-muted">
+                        <span className="whitespace-nowrap">{formatDateTime(step.processedAt)}</span>
+                        {step.processedByName !== null && step.processedByName !== step.approverName && (
+                          <span>({step.processedByName} 대리 처리)</span>
+                        )}
                       </p>
                     )}
                     {step.comment !== null && <p className="mt-1 whitespace-pre-wrap break-words text-sm">{step.comment}</p>}
