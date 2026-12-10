@@ -1,5 +1,4 @@
 import { useNavigate, useSearchParams } from "react-router";
-import { todayString } from "../../../shared/utils/format";
 import { useEffect, useState } from "react";
 import type { LeaveBalance, LeaveStatus } from "../types";
 import { getMyBalance } from "../api";
@@ -10,15 +9,8 @@ import { SelectField } from "../../../shared/components/SelectField";
 import { Button } from "../../../shared/components/Button";
 import { LEAVE_STATUS_LABELS } from "../labels";
 import { LeaveRequestList } from "../components/LeaveRequestList";
-
-// 백엔드의 2015와 같은 값
-const MIN_LEAVE_YEAR = 2015;
-
-// 주소의 문자열을 정수로 (숫자가 아니면 null)
-function parseInteger(value: string | null): number | null {
-  if (value === null || !/^\d+$/.test(value)) return null;
-  return Number(value);
-}
+import { getLeaveYears } from "../years";
+import { parseInteger } from "../../../shared/utils/parse";
 
 const STATUSES = Object.keys(LEAVE_STATUS_LABELS) as LeaveStatus[];
 
@@ -32,10 +24,8 @@ export function MyLeavePage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const thisYear = Number(todayString().slice(0, 4));
-  const maxYear = thisYear + 1;
-  const years = Array.from({ length: maxYear - MIN_LEAVE_YEAR + 1 }, (_, i) => maxYear - i);
-
+  const {thisYear, years} = getLeaveYears();
+  
   const yearParams = parseInteger(searchParams.get("year"));
   const year = yearParams !== null && years.includes(yearParams) ? yearParams : thisYear;
 
