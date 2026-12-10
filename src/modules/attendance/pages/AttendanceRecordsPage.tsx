@@ -14,14 +14,9 @@ import { Button } from "../../../shared/components/Button";
 import type { PageResponse } from "../../../shared/types/api";
 import { Pagination } from "../../../shared/components/Pagination";
 import { LEAVE_TYPE_LABELS } from "../../../core/leave/labels";
+import { parseInteger } from "../../../shared/utils/parse";
 
 const PAGE_SIZE = 20; // 한 페이지에 보여줄 사원 수 (백엔드 기본값과 같음)
-
-// 주소의 문자열을 정수로 (숫자가 아니면 null)
-function parseInteger(value: string | null): number | null {
-  if (value === null || !/^\d+$/.test(value)) return null;
-  return Number(value);
-}
 
 // "YYYY-MM-DD" 형식이고 실제로 있는 날짜인지 (2026-02-31 같은 값 거르기)
 function isValidDate(value: string): boolean {

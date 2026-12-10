@@ -14,14 +14,9 @@ import type { LeaveSummary } from "../../../core/leave/types";
 import { getMyLeaveRequests } from "../../../core/leave/api";
 import { LEAVE_TYPE_LABELS } from "../../../core/leave/labels";
 import { useAuthStore } from "../../../core/auth/store";
+import { parseInteger } from "../../../shared/utils/parse";
 
 const YEAR_COUNT = 5; // 올해 포함 최근 5년
-
-// 주소의 문자열을 정수로 (숫자가 아니면 null)
-function parseInteger(value: string | null): number | null {
-  if (value === null || !/^\d+$/.test(value)) return null;
-  return Number(value);
-}
 
 // "2026-10-23" → "10-23 (금)"  (new Date("YYYY-MM-DD")는 UTC로 해석되어 하루 밀릴 수 있어 숫자로 직접 만듦)
 function formatWorkDate(workDate: string): string {
