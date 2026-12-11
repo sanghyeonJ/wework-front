@@ -54,7 +54,9 @@ function makeLeaveMap(leaves: LeaveSummary[]): Map<string, string> {
     const current = new Date(year, month - 1, day);
     let dateString = toDateString(current);
     do{
-      leaveMap.set(dateString, LEAVE_TYPE_LABELS[leave.leaveType]);
+      const label = LEAVE_TYPE_LABELS[leave.leaveType];
+      const existing = leaveMap.get(dateString);
+      leaveMap.set(dateString, existing ? label + ", " + existing : label);
       current.setDate(current.getDate() + 1);
       dateString = toDateString(current);
     }while(dateString <= leave.endDate);
