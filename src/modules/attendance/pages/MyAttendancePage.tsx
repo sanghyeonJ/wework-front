@@ -170,20 +170,23 @@ export function MyAttendancePage() {
     setSearchParams({ year: String(year), month: value }, { replace: true });
   }
 
-  const lateCount = records?.filter((record) => record.late).length ?? 0;
-  const earlyLeaveCount = records?.filter((record) => record.earlyLeave).length ?? 0;
-
-  const recordMap = new Map<string, Attendance>((records ?? []).map((record) => [record.workDate, record]));
-  const dates = makeMonthDates(year, month);
-  
   const holidayMap = new Map<string, string>();
   for (const holiday of holidays) {
     const existing = holidayMap.get(holiday.date);
     holidayMap.set(holiday.date, existing ? `${existing}, ${holiday.name}` : holiday.name);
   }
 
-  const leaveMap = makeLeaveMap(leaves);
+  function isDayOff(date: string): boolean {
+    return isWeekend(date) || holidayMap.has(date);
+  }
 
+  const lateCount = records?.filter((record) => record.late && !isDayOff(record.workDate)).length ?? 0;
+  const earlyLeaveCount = records?.filter((record) => record.earlyLeave && !isDayOff(record.workDate)).length ?? 0;
+
+  const recordMap = new Map<string, Attendance>((records ?? []).map((record) => [record.workDate, record]));
+  const dates = makeMonthDates(year, month);
+  
+  const leaveMap = makeLeaveMap(leaves);
 
   return (
     <div className="p-6">
@@ -257,7 +260,7 @@ export function MyAttendancePage() {
                   {dates.map((date) => {
                     const attendance = recordMap.get(date);
                     const holidayName = holidayMap.get(date);
-                    const dayoff = isWeekend(date) || holidayName !== undefined;
+                    const dayoff = isDayOff(date);
                     const leaveLabel = dayoff ? undefined : leaveMap.get(date);
                     const absent = date < today
                       && !dayoff
