@@ -4,6 +4,8 @@ import { toAttendanceErrorMessage } from "../errorMessages";
 import { getErrorCode } from "../../../shared/api/client";
 import { Button } from "../../../shared/components/Button";
 import { formatTime } from "../../../shared/utils/format";
+import type { AttendanceDayInfo } from "../types";
+import { fetchDayInfo } from "../api";
 
 // 홈 화면 출퇴근 카드
 export function CheckInCard() {
@@ -34,6 +36,26 @@ export function CheckInCard() {
     }
   }
 
+  const [dayInfo, setDayInfo] = useState<AttendanceDayInfo | null>(null);
+  const todayDate = today?.workDate;
+
+  useEffect(() => {
+    if (todayDate === undefined) return;
+    let ignore = false;
+
+    fetchDayInfo(todayDate)
+      .then((data) => {
+        if (!ignore) setDayInfo(data);
+      })
+      .catch(() => {
+        if (!ignore) setDayInfo(null);
+      });
+
+    return () => {
+      ignore = true;
+    }
+  }, [todayDate]);
+
   // 아직 오늘 상태를 한 번도 못 받은 경우
   if (today === null) {
     return (
@@ -56,6 +78,7 @@ export function CheckInCard() {
   const {workDate, attendance} = today;
   const checkedIn = attendance !== null;
   const checkedOut = attendance !== null && attendance.checkOutAt !== null;
+  const isRestDay = dayInfo !== null && (dayInfo.weekend || dayInfo.holidays.length > 0);
 
   return (
     <section className="max-w-md rounded-md border border-line p-5">
@@ -68,12 +91,12 @@ export function CheckInCard() {
         <dt className="text-fg-muted">출근</dt>
         <dd className="flex items-center gap-2">
           {attendance ? formatTime(attendance.checkInAt) : "기록 없음"}
-          {attendance?.late && <span className="text-sm text-danger">지각</span>}
+          {attendance?.late && !isRestDay && <span className="text-sm text-danger">지각</span>}
         </dd>
         <dt className="text-fg-muted">퇴근</dt>
         <dd className="flex items-center gap-2">
           {attendance?.checkOutAt ? formatTime(attendance.checkOutAt) : "기록 없음"}
-          {checkedOut && attendance.earlyLeave && (
+          {checkedOut && attendance.earlyLeave && !isRestDay && (
             <span className="text-sm text-danger">조퇴</span>
           )}
         </dd>
