@@ -241,6 +241,8 @@ export function AttendanceRecordsPage() {
                               leaveTypes.length === 0 ? (
                                 <span className="text-fg-muted">기록 없음</span>
                               ) : null
+                            ) : isRestDay ? (
+                              <></>
                             ) : attendance.late || attendance.earlyLeave ? (
                               <span className="text-danger">
                                 {[attendance.late && "지각", attendance.earlyLeave && "조퇴"]
