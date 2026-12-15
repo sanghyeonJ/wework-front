@@ -3,9 +3,9 @@ import { useAttendanceStore } from "../store";
 import { toAttendanceErrorMessage } from "../errorMessages";
 import { getErrorCode } from "../../../shared/api/client";
 import { Button } from "../../../shared/components/Button";
-import { formatTime } from "../../../shared/utils/format";
-import type { AttendanceDayInfo } from "../types";
-import { fetchDayInfo } from "../api";
+import { formatTime, isWeekend } from "../../../shared/utils/format";
+import type { Holiday } from "../../../core/holiday/types";
+import { getYearHolidays } from "../../../core/holiday/api";
 
 // 홈 화면 출퇴근 카드
 export function CheckInCard() {
@@ -36,19 +36,19 @@ export function CheckInCard() {
     }
   }
 
-  const [dayInfo, setDayInfo] = useState<AttendanceDayInfo | null>(null);
+  const [holidays, setHolidays] = useState<Holiday[]>([]);
   const todayDate = today?.workDate;
 
   useEffect(() => {
     if (todayDate === undefined) return;
     let ignore = false;
 
-    fetchDayInfo(todayDate)
+    getYearHolidays(Number(todayDate.slice(0, 4)))
       .then((data) => {
-        if (!ignore) setDayInfo(data);
+        if (!ignore) setHolidays(data);
       })
       .catch(() => {
-        if (!ignore) setDayInfo(null);
+        if (!ignore) setHolidays([]);
       });
 
     return () => {
@@ -78,7 +78,7 @@ export function CheckInCard() {
   const {workDate, attendance} = today;
   const checkedIn = attendance !== null;
   const checkedOut = attendance !== null && attendance.checkOutAt !== null;
-  const isRestDay = dayInfo !== null && (dayInfo.weekend || dayInfo.holidays.length > 0);
+  const isRestDay = isWeekend(workDate) || holidays.some((holiday) => holiday.date === workDate);
 
   return (
     <section className="max-w-md rounded-md border border-line p-5">
