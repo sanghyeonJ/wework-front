@@ -21,3 +21,10 @@ export function todayString(): string {
   const day = String(now.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
+
+// 쉬는 요일(토·일) 여부 ("2026-10-23" 형식)
+export function isWeekend(date: string): boolean {
+  const [year, month, day] = date.split("-").map(Number);
+  const weekday = new Date(year, month - 1, day).getDay();
+  return weekday === 0 || weekday === 6;
+}

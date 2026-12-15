@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router";
-import { formatTime, todayString } from "../../../shared/utils/format";
+import { formatTime, isWeekend, todayString } from "../../../shared/utils/format";
 import { useEffect, useState } from "react";
 import type { Attendance } from "../types";
 import { fetchMyAttendances } from "../api";
@@ -32,12 +32,6 @@ function makeMonthDates(year: number, month: number): string[] {
     dates.push(`${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`);
   }
   return dates;
-}
-
-function isWeekend(date: string): boolean {
-  const [year, month, day] = date.split("-").map(Number);
-  const weekday = new Date(year, month - 1, day).getDay();
-  return weekday === 0 || weekday === 6;
 }
 
 function toDateString(date: Date): string {
