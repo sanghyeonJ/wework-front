@@ -1,6 +1,6 @@
 import { NavLink, Outlet } from "react-router";
 import { useAuthStore } from "../core/auth/store";
-import type { MemberRole, MeResponse } from "../core/auth/types";
+import type { MeResponse } from "../core/auth/types";
 import { ThemeSwitcher } from "../shared/components/ThemeSwitcher";
 import { NAV_SECTIONS } from "./navigation";
 import { ChevronDown } from "lucide-react";
@@ -9,6 +9,7 @@ import { ROLE_LABELS } from "../core/member/labels";
 import { useAttendanceStore } from "../modules/attendance/store";
 import { useEffect } from "react";
 import { formatTime } from "../shared/utils/format";
+import { isModuleEnabled } from "../core/module/enabled";
 
 // 로그인 후 모든 화면의 공통 틀
 export function AppLayout() {
@@ -19,7 +20,7 @@ export function AppLayout() {
     <div className="flex h-full flex-col">
       <TitleBar me={me} />
       <div className="flex min-h-0 flex-1">
-        <Sidebar role={me.role} />
+        <Sidebar me={me} />
         <main className="min-w-0 flex-1 overflow-auto bg-panel">
           <Outlet />
         </main>
@@ -85,8 +86,12 @@ function UserMenu({ me }: { me: MeResponse }) {
 }
 
 // ===== 사이드바 =====
-function Sidebar({ role }: { role: MemberRole }) {
-  const sections = NAV_SECTIONS.filter((section) => section.roles.includes(role));
+function Sidebar({ me }: { me: MeResponse }) {
+  const sections = NAV_SECTIONS.filter(
+    (section) => 
+      section.roles.includes(me.role) && 
+      (section.moduleCode === undefined || isModuleEnabled(me, section.moduleCode))
+  );
 
   return (
     <nav
