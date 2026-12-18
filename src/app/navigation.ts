@@ -17,7 +17,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: "휴일", path: "/company/holidays" }
     ]
   },
-  ...attendanceModule.navSections,
+  ...attendanceModule.navSections.map((navSection) => ({ ...navSection, moduleCode: attendanceModule.code })),
   {
     title: "휴가",
     roles: ["COMPANY_ADMIN", "EMPLOYEE"],

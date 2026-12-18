@@ -15,6 +15,8 @@ export interface NavSection {
   title?: string;
   roles: MemberRole[];
   items: NavItem[];
+  // 이 묶음이 속한 모듈 (없으면 코어 메뉴)
+  moduleCode?: ModuleCode;
 }
 
 // 모듈이 app에 넘겨주는 자기소개서
