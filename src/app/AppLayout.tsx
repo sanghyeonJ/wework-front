@@ -132,8 +132,8 @@ function StatusBar({ me }: { me: MeResponse }) {
   const today = useAttendanceStore((state) => state.today);
   const loadToday = useAttendanceStore((state) => state.loadToday);
 
-  // 최고관리자는 근태 API를 쓸 수 없음 (백엔드 403) → 호출하지 않음
-  const usesAttendance = me.role !== "SUPER_ADMIN";
+  // 근태가 꺼진 회사·최고관리자(켜진 모듈 없음)는 근태 API를 쓸 수 없음 (백엔드 403) → 호출하지 않음
+  const usesAttendance = isModuleEnabled(me, "ATTENDANCE");
 
   // 어느 화면에서 새로고침해도 상태바가 출근 여부를 알 수 있게 불러옴
   useEffect(() => {
