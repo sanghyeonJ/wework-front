@@ -8,7 +8,7 @@ import { WorkSchedulesPage } from "./pages/WorkSchedulesPage";
 
 // 화면은 아직 임시 화면
 export const attendanceModule: ModuleDefinition = {
-  code: "ATTENDENCE",
+  code: "ATTENDANCE",
   routes: [
     // 내 근태 기록 (기업관리자, 사원)
     {
