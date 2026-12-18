@@ -1,3 +1,5 @@
+import type { ModuleCode } from "../module/types";
+
 // 백엔드 MemberRole enum → 문자열 3개 중 하나만 허용
 export type MemberRole = "SUPER_ADMIN" | "COMPANY_ADMIN" | "EMPLOYEE";
 
@@ -23,6 +25,7 @@ export interface MeResponse{
   hireDate: string | null;
   jobGradeName: string | null;
   jobTitleName: string | null;
+  enabledModules: ModuleCode[];
 }
 
 export interface InvitationResponse {
