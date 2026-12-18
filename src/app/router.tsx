@@ -18,6 +18,7 @@ import { LeaveApplyPage } from "../core/leave/pages/LeaveApplyPage";
 import { ApprovalsPage } from "../core/approval/pages/ApprovalsPage";
 import { LeaveBalanceManagePage } from "../core/leave/pages/LeaveBalanceManagePage";
 import { LeaveGrantSettingsPage } from "../core/leave/pages/LeaveGrantSettingsPage";
+import { RequireModule } from "../core/module/components/RequireModule";
 
 export const router = createBrowserRouter([
 
@@ -65,8 +66,11 @@ export const router = createBrowserRouter([
               { path: "/admin/public-holidays", element: <PublicHolidaysPage /> }
             ]
           },
-          // 모듈 (모듈이 자기 라우트를 정의, app은 끼워 넣기만 함)
-          ...attendanceModule.routes,
+          // 모듈 (모듈이 자기 라우트를 정의, app은 모듈 가드로 감싸서 끼워 넣음)
+          {
+            element: <RequireModule code={attendanceModule.code} />,
+            children: attendanceModule.routes
+          },
           // 없는 주소
           { path: "*", element: <PlaceholderPage title="페이지를 찾을 수 없습니다" note="주소를 다시 확인해 주세요." /> },
         ]
