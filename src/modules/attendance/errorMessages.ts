@@ -11,6 +11,7 @@ const MESSAGES: Record<string, string> = {
   MEMBER_NOT_FOUND: "선택한 사원을 찾을 수 없습니다. 창을 닫고 다시 시도해 주세요.",
   MEMBER_RESIGNED: "퇴사한 사원은 출근·퇴근하거나 근무시간을 설정할 수 없습니다.",
   DEPARTMENT_NOT_FOUND: "선택한 부서를 찾을 수 없습니다. 창을 닫고 다시 시도해 주세요.",
+  MODULE_DISABLED: "이 회사에서 사용하지 않는 기능입니다. 화면을 새로고침해 주세요.",
   INVALID_INPUT: "입력값을 확인해 주세요.",
   NETWORK_ERROR: "서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.",
 };
